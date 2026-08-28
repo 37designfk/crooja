@@ -11,9 +11,10 @@ import Layout from '../layouts/Layout.astro';
 
   <section class="contact-section">
     <div class="form-wrap">
-      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="form" action="mailto:ken.furuta@37design.co.jp" enctype="text/plain">
-        <input type="hidden" name="form-name" value="contact" />
-        <p style="display:none;"><label>Don't fill this: <input name="bot-field" /></label></p>
+      <form id="contact-form" class="form">
+        <input type="hidden" name="site_id" value="crooja" />
+        <!-- ハニーポット。botが埋めると送信を黙って捨てる -->
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="form-hp" />
 
         <label class="field">
           <span class="field-label">NAME <em>*</em></span>
@@ -36,6 +37,8 @@ import Layout from '../layouts/Layout.astro';
         </label>
 
         <button type="submit" class="submit-btn">SEND</button>
+
+        <p class="form-status" id="contact-status" aria-live="polite"></p>
       </form>
 
       <p class="note">
@@ -47,7 +50,65 @@ import Layout from '../layouts/Layout.astro';
 
 </Layout>
 
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const status = document.getElementById('contact-status') as HTMLElement;
+  const button = form.querySelector('.submit-btn') as HTMLButtonElement;
+
+  const MSG = {
+    sending: '送信中...',
+    success: '送信しました。担当より追ってご連絡いたします。',
+    error: '送信に失敗しました。お手数ですが時間をおいて再度お試しください。',
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    status.className = 'form-status is-sending';
+    status.textContent = MSG.sending;
+
+    try {
+      const res = await fetch('https://forms.37d.jp/submit', {
+        method: 'POST',
+        body: new FormData(form),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        status.className = 'form-status is-success';
+        status.textContent = MSG.success;
+        form.reset();
+      } else {
+        status.className = 'form-status is-error';
+        status.textContent = MSG.error;
+      }
+    } catch {
+      status.className = 'form-status is-error';
+      status.textContent = MSG.error;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+
 <style>
+  /* ハニーポット。画面外に飛ばす。display:none だと埋めない bot がいる */
+  .form-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .form-status {
+    font-size: 13px;
+    line-height: 1.8;
+    min-height: 1.8em;
+  }
+  .form-status.is-sending { color: rgba(0, 0, 0, 0.5); }
+  .form-status.is-success { color: #111; }
+  .form-status.is-error { color: #cc0000; }
+  .submit-btn:disabled { opacity: 0.4; cursor: default; }
+
   .page-header {
     background: #fff;
     padding: 4rem 1.5rem 2rem;

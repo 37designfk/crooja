@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy": "astro build && rsync -rcz --exclude \".DS_Store\" dist/ xserver:~/crooja.com/public_html/",
+    "deploy:check": "astro build && rsync -rczn --itemize-changes dist/ xserver:~/crooja.com/public_html/"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.2",
