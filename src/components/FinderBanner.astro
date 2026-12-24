@@ -1,0 +1,42 @@
+---
+// BOARD FINDER(外部の診断ページ)への導線。日本語ページは日本語版、ほかの言語は英語版の画像を出す
+import type { Lang } from '../i18n/config';
+
+interface Props { lang?: Lang }
+const { lang = 'ja' } = Astro.props;
+const v = lang === 'ja' ? 'ja' : 'en';
+const b = import.meta.env.BASE_URL;
+const src = (size: 'pc' | 'sp', ext: 'webp' | 'jpg') => `${b}images/finder/finder-${v}-${size}.${ext}`;
+const alt = v === 'ja'
+  ? 'BOARD FINDER(ボード診断ページ): 6ステップで、あなたに合うCROOJAのボードと推奨サイズを提案(別タブで開きます)'
+  : 'CROOJA Board Finder: answer 6 steps to find your board and size (opens in a new tab)';
+---
+
+<a href="https://crooja-board-finder.netlify.app/" target="_blank" rel="noopener" class="finder-link">
+  <picture>
+    <source media="(max-width: 600px)" srcset={src('sp', 'webp')} type="image/webp" width="1080" height="810" />
+    <source media="(max-width: 600px)" srcset={src('sp', 'jpg')} width="1080" height="810" />
+    <source srcset={src('pc', 'webp')} type="image/webp" />
+    <img src={src('pc', 'jpg')} alt={alt} lang={v} class="finder-img" width="1800" height="600" />
+  </picture>
+</a>
+
+<style>
+  .finder-link {
+    display: block;
+    max-width: 900px;
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.55);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .finder-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 2px #E69B9B, 0 10px 28px rgba(0,0,0,0.6);
+  }
+  .finder-link:focus-visible { outline: 3px solid #E69B9B; outline-offset: 3px; }
+  .finder-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>

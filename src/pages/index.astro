@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import FinderBanner from '../components/FinderBanner.astro';
 import { products } from '../data/products';
 
 const newProducts = products.filter(p => p.isNew);
@@ -34,7 +35,8 @@ const b = import.meta.env.BASE_URL;
       <div class="hero-img"><picture><source srcset={`${b}images/S__71532631.webp`} type="image/webp" /><img src={`${b}images/S__71532631.jpg`} alt="CROOJA" width="1200" height="900" /></picture></div>
     </div>
     <div class="hero-overlay">
-      <picture><source srcset={`${b}images/crooja_logo.webp`} type="image/webp" /><img src={`${b}images/crooja_logo.png`} alt="CROOJA" class="hero-logo" width="400" height="91" /></picture>
+      <!-- BOARD FINDER バナー -->
+      <FinderBanner />
       <p class="hero-catch">Greatest snowboard of all time</p>
     </div>
   </section>
@@ -113,13 +115,10 @@ const b = import.meta.env.BASE_URL;
   }
   .hero:hover .hero-img img { transform: scale(1.05); }
   .hero-overlay {
-    position: absolute; bottom: 0; left: 0; right: 0;
-    padding: 3rem 2rem;
-    background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 100%);
+    position: relative;
+    padding: 2rem 1.5rem 1.75rem;
+    background: #242424;
     text-align: center;
-  }
-  .hero-logo {
-    max-width: 180px; width: 45%; height: auto; margin-bottom: 0.75rem;
   }
   .hero-catch {
     font-family: system-ui, -apple-system, sans-serif;
@@ -246,6 +245,6 @@ const b = import.meta.env.BASE_URL;
     .hero-gallery { grid-template-columns: 1fr; }
     .hero-img:not(:first-child) { display: none; }
     .hero-img { aspect-ratio: 4/3; }
-    .hero-overlay { position: static; background: #111; padding: 2rem 1.5rem; }
+    .hero-overlay { padding: 1.5rem 1.25rem; }
   }
 </style>
